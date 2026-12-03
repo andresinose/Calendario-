@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendario de Adviento</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=Cormorant+Garamond:ital,wght@0,500;1,600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--gold:#e9bd63;--fire:#ff6a13;--ink:#0b0807;--txt:#f3e6cc}
+body{background:radial-gradient(ellipse at 50% 115%,#8a2c05,transparent 55%),radial-gradient(circle at 50% 0,#2b211b,var(--ink) 65%);background-attachment:fixed;min-height:100vh;color:var(--txt);font:500 18px 'Cormorant Garamond',Georgia,serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:820px;margin:auto;padding:30px 14px 60px}
+.emblem{width:130px;filter:drop-shadow(0 0 14px #ff6a13aa)}
+.ring{transform-origin:60px 60px;animation:spin 40s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+h1{font:900 clamp(28px,8vw,58px) Cinzel,serif;background:linear-gradient(#fff0c2,var(--gold) 45%,#a5551a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 12px #000);user-select:none}
+.sub{font-style:italic;font-size:21px}
+.bar{height:8px;max-width:360px;margin:16px auto 6px;background:#ffffff1a;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--fire),var(--gold));transition:width .6s}
+h3{font:600 17px Cinzel,serif;letter-spacing:3px;color:var(--gold);margin:34px 0 14px;display:flex;align-items:center;gap:12px}
+h3:before,h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#e9bd6388,transparent)}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.d{width:104px;height:118px;border:0;padding:2px;background:linear-gradient(160deg,var(--gold),#4a2a10);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);cursor:pointer;transition:transform .25s,filter .25s}
+.d span{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;clip-path:inherit;background:radial-gradient(circle at 50% 30%,#3a2a20,#120d0a);color:var(--txt);font:13px 'Cormorant Garamond',serif;padding:0 6px}
+.d b{font:900 30px Cinzel,serif;color:var(--gold)}
+.d:hover,.d:focus-visible{transform:scale(1.08);filter:brightness(1.35)}
+.d.open span{background:radial-gradient(circle at 50% 80%,#c9500c,#3b1406)}
+.d.lock{filter:grayscale(.8) brightness(.55)}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.vales{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.vale{border:1px dashed var(--gold);border-radius:12px;padding:14px;background:#1a120ecc}
+.vale.used{opacity:.5}
+#modal{position:fixed;inset:0;background:#000e;display:none;overflow:auto;padding:16px;z-index:5}#modal.on{display:flex}
+.card{margin:auto;background:linear-gradient(#251912,#110b08);border:2px solid var(--gold);outline:1px solid #e9bd6355;outline-offset:5px;border-radius:16px;padding:24px;max-width:420px;width:100%;animation:drop 1.2s cubic-bezier(.2,.8,.3,1)}
+@keyframes drop{0%{transform:translateY(-100vh) rotate(-8deg)}60%{transform:translateY(0) rotate(4deg)}80%{transform:rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.card svg{width:90px}.card h2{font:900 28px Cinzel,serif;color:var(--gold)}
+.nota{font-style:italic;font-size:23px;line-height:1.4;margin:14px 0}
+.box{background:#ffffff0d;border-radius:12px;padding:12px;margin:12px 0}
+.btn{display:inline-block;background:linear-gradient(var(--gold),#d9701a);color:#1a0d04;font:900 14px Cinzel,serif;border:0;border-radius:30px;padding:12px 20px;margin:5px;text-decoration:none;cursor:pointer}
+.btn.bts{background:linear-gradient(#cdb4ff,#8d5be8)}
+.btn.sec{background:none;color:var(--txt);border:1px solid #e9bd6377}
+#gate{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 70%,#5a1f05,#0b0807 70%)}
+#gate[hidden]{display:none}
+#mute{position:fixed;right:14px;bottom:14px;z-index:4}
+#gate{overflow:auto;justify-content:safe center;background:repeating-linear-gradient(60deg,#e9bd630d 0 1px,transparent 1px 38px),repeating-linear-gradient(-60deg,#e9bd630d 0 1px,transparent 1px 38px),radial-gradient(circle at 50% 108%,#d9520a,#4a1604 30%,#0b0807 68%);transition:opacity .9s,transform .9s}
+#gate.bye{opacity:0;transform:scale(1.35);pointer-events:none}
+.frame{position:relative;margin:auto;width:100%;max-width:430px;padding:26px 18px;border:1px solid #e9bd6388;border-radius:200px 200px 18px 18px;background:#0b0807b8;box-shadow:0 0 60px #ff6a1344,inset 0 0 40px #000;animation:rise 1s both}
+.frame:after{content:"";position:absolute;inset:7px;border:1px solid #e9bd6333;border-radius:inherit;pointer-events:none}
+.halo{animation:pulse 2.6s ease-in-out infinite}.emblem.big{width:136px}
+.kicker{font:600 12px Cinzel,serif;letter-spacing:4px;color:var(--gold);margin:8px 0}
+#gate h1{font-size:clamp(34px,11vw,54px);line-height:1.1;margin-bottom:10px}
+#gate h1 small{display:block;font-size:.42em;letter-spacing:6px;text-transform:uppercase}
+.stats{display:flex;justify-content:center;margin:16px 0}
+.stats div{flex:1;font-size:15px;border-left:1px solid #e9bd6344}.stats div:first-child{border:0}
+.stats b{display:block;font:900 26px Cinzel,serif;color:var(--fire)}
+#enter{position:relative;z-index:1;font-size:17px;padding:16px 30px;animation:glow 1.8s ease-in-out infinite}
+.hint{font-size:15px;opacity:.65;margin-top:12px}
+.pc{position:absolute;top:0;opacity:.35;pointer-events:none;animation:fall 17s linear infinite}
+@keyframes fall{from{transform:translateY(-120px) rotate(-6deg)}50%{transform:translateY(50vh) rotate(6deg)}to{transform:translateY(110vh) rotate(-6deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+@keyframes pulse{50%{filter:drop-shadow(0 0 24px #ff6a13);transform:scale(1.05)}}
+@keyframes glow{50%{box-shadow:0 0 30px 6px #ff8a2a99}}
+</style></head><body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="gate"><svg class="pc" style="left:6%;animation-delay:-1s;width:52px" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 42C14 0 86 0 92 42Q78 32 64 42Q50 32 36 42Q22 32 8 42Z" fill="#cfd6dc"/><path d="M8 42L44 76M36 42L47 76M64 42L53 76M92 42L56 76" stroke="#cfd6dc" fill="none"/><rect x="38" y="74" width="24" height="20" rx="5" fill="#e9bd63"/></svg><svg class="pc" style="left:78%;animation-delay:-6s;width:64px" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 42C14 0 86 0 92 42Q78 32 64 42Q50 32 36 42Q22 32 8 42Z" fill="#cfd6dc"/><path d="M8 42L44 76M36 42L47 76M64 42L53 76M92 42L56 76" stroke="#cfd6dc" fill="none"/><rect x="38" y="74" width="24" height="20" rx="5" fill="#e9bd63"/></svg><svg class="pc" style="left:22%;animation-delay:-11s;width:34px" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 42C14 0 86 0 92 42Q78 32 64 42Q50 32 36 42Q22 32 8 42Z" fill="#cfd6dc"/><path d="M8 42L44 76M36 42L47 76M64 42L53 76M92 42L56 76" stroke="#cfd6dc" fill="none"/><rect x="38" y="74" width="24" height="20" rx="5" fill="#e9bd63"/></svg><svg class="pc" style="left:64%;animation-delay:-14s;width:38px" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 42C14 0 86 0 92 42Q78 32 64 42Q50 32 36 42Q22 32 8 42Z" fill="#cfd6dc"/><path d="M8 42L44 76M36 42L47 76M64 42L53 76M92 42L56 76" stroke="#cfd6dc" fill="none"/><rect x="38" y="74" width="24" height="20" rx="5" fill="#e9bd63"/></svg><div class="frame">
+<div class="halo"><svg class="emblem big" viewBox="0 0 120 120" aria-hidden="true"><g class="ring" fill="none" stroke="#e9bd63"><circle cx="60" cy="60" r="54" stroke-width="3"/><circle cx="60" cy="60" r="47" stroke-dasharray="2 6" stroke-width="5"/></g><path d="M60 26C66 44 84 50 80 70C77 88 62 94 52 90C38 84 36 68 46 56C47 66 52 68 55 68C50 52 54 38 60 26Z" fill="#ff6a13"/><path d="M60 60C70 70 68 86 58 87C48 85 50 74 60 60Z" fill="#ffd27a"/></svg></div>
+<div class="kicker">✦ Los Juegos del Amor ✦</div>
+<h1><small>Calendario de</small>Adviento</h1>
+<p>Un tributo especial. 24 paracaídas.<br>Un solo patrocinador: yo.</p>
+<div class="stats"><div><b>24</b>sorpresas</div><div><b>12</b>vales</div><div><b>12</b>de BTS</div></div>
+<button class="btn" id="enter">Entrar a la arena</button>
+<p class="hint">🔊 Sube el volumen</p>
+</div></div>
+<audio id="song" src="cancion.mp3" loop preload="auto"></audio>
+<button class="btn sec" id="mute" hidden>🔊 Música</button>
+<main>
+<svg class="emblem" viewBox="0 0 120 120" aria-hidden="true"><g class="ring" fill="none" stroke="#e9bd63"><circle cx="60" cy="60" r="54" stroke-width="3"/><circle cx="60" cy="60" r="47" stroke-dasharray="2 6" stroke-width="5"/></g><path d="M60 26C66 44 84 50 80 70C77 88 62 94 52 90C38 84 36 68 46 56C47 66 52 68 55 68C50 52 54 38 60 26Z" fill="#ff6a13"/><path d="M60 60C70 70 68 86 58 87C48 85 50 74 60 60Z" fill="#ffd27a"/></svg>
+<h1 id="title">Calendario de Adviento</h1>
+<p class="sub" id="sub"></p><div class="bar"><i id="prog"></i></div><p id="next"></p>
+<div id="map"></div>
+<h3>TUS VALES</h3><div class="vales" id="vales"></div>
+</main>
+<div id="modal" role="dialog" aria-modal="true"><div class="card">
+<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 42C14 0 86 0 92 42Q78 32 64 42Q50 32 36 42Q22 32 8 42Z" fill="#cfd6dc"/><path d="M8 42L44 76M36 42L47 76M64 42L53 76M92 42L56 76" stroke="#cfd6dc" fill="none"/><rect x="38" y="74" width="24" height="20" rx="5" fill="#e9bd63"/></svg>
+<div id="mt"></div><h2 id="ms"></h2><div class="nota" id="mn"></div>
+<div id="msong"></div><a class="btn" id="ml" target="_blank" rel="noopener"></a>
+<div style="font-size:15px;margin:6px 0;word-break:break-all">¿No se abre? Copia este enlace en tu navegador:<br><span id="murl" style="user-select:all;-webkit-user-select:all;color:var(--gold)"></span><br><button class="btn sec" id="mcopy">Copiar enlace</button></div>
+<div class="box" id="mr"></div><div class="box" id="mv"></div>
+<button class="btn sec" id="close">Volver a la arena</button>
+</div></div>
+<script>
+// PERSONALIZA AQUÍ
+const NOMBRE="mi tributo";
+const ENLACES={1:"https://www.youtube.com/watch?v=RzhAS_GnJIc"}; // ej.: {2:"https://youtu.be/..."}
+const DIAS=[{"t": "La Cosecha", "s": "Sale tu nombre", "n": "Hoy hubo cosecha en mi corazón y solo había un nombre en la urna: el tuyo.", "k": "video", "q": "Los juegos del hambre trailer oficial español latino", "r": "Me ofrezco como tributo para pasar diciembre contigo."}, {"t": "Las reglas", "s": "Cómo se juega", "n": "Una puerta por día. Sin trampas. Premio final: más momentos contigo.", "k": "bts", "q": "BTS Serendipity official", "r": "Escúchala y dime en qué pensaste.", "song": "Serendipity"}, {"t": "Distrito 1", "s": "Lujo", "n": "Mi mayor lujo es que me elijas.", "k": "cancion", "q": "Ed Sheeran Perfect", "r": "Envíame la foto nuestra que más te gusta.", "v": ["🎬", "Noche de películas", "Maratón de Los juegos del hambre con canguil. Tú mandas el control."]}, {"t": "Distrito 2", "s": "Piedra", "n": "Quiero que lo nuestro sea así de firme.", "k": "bts", "q": "BTS Magic Shop official", "r": "Dime algo en lo que soy tu apoyo, o quisieras que lo fuera.", "song": "Magic Shop"}, {"t": "Distrito 3", "s": "Tecnología", "n": "Si pudiera programar un día perfecto, saldrías en cada línea.", "k": "cancion", "q": "Coldplay Yellow", "r": "Elige una canción para nuestra playlist.", "v": ["🍦", "Cita de helado", "Eliges el lugar y el sabor. Invito yo."]}, {"t": "Distrito 4", "s": "El mar", "n": "Contigo me dejo llevar por la corriente.", "k": "bts", "q": "BTS Euphoria official", "r": "Dime a qué playa iremos algún día.", "song": "Euphoria"}, {"t": "Distrito 5", "s": "Energía", "n": "Un mensaje tuyo me recarga el día entero.", "k": "cancion", "q": "Imagine Dragons Who We Are", "r": "Cuéntame qué te dio energía hoy.", "v": ["📸", "Sesión de fotos juntos", "Poses ridículas obligatorias."]}, {"t": "Distrito 6", "s": "Viajes", "n": "No importa el destino si voy a tu lado.", "k": "bts", "q": "BTS Boy With Luv official", "r": "Escoge un lugar para nuestra próxima salida.", "song": "Boy With Luv"}, {"t": "Distrito 7", "s": "Bosque", "n": "Entre todo el bosque, te volvería a encontrar.", "k": "cancion", "q": "The Lumineers Gale Song", "r": "Salgamos a caminar o mándame una foto de un árbol.", "v": ["💜", "Tarde BTS", "Vemos sus videos favoritos y me explicas quién es quién."]}, {"t": "Distrito 8", "s": "Hilos", "n": "Hay un hilo que siempre me regresa a ti.", "k": "bts", "q": "BTS DNA official", "r": "Dime qué prenda mía te gusta más.", "song": "DNA"}, {"t": "Distrito 9", "s": "Cosecha dulce", "n": "Vales cada espera.", "k": "video", "q": "receta galletas caseras fáciles", "r": "Hagamos esta receta juntos.", "v": ["🍪", "Cocinar juntos", "Una receta dulce, y yo lavo los platos."]}, {"t": "Distrito 10", "s": "Ternura", "n": "Hoy toca ternura sin vergüenza.", "k": "bts", "q": "BTS Spring Day official", "r": "Mándame el animalito que más se parezca a mí.", "song": "Spring Day"}, {"t": "Distrito 11", "s": "Gratitud", "n": "Gracias por cuidarme incluso cuando no lo pido.", "k": "cancion", "q": "Sia Elastic Heart Catching Fire", "r": "Dime una cosa que agradeces de este año.", "v": ["🧺", "Picnic", "Manta, snacks y atardecer."]}, {"t": "Distrito 12", "s": "Donde empieza todo", "n": "Pequeñas brasas hacen grandes fuegos. Así empezamos.", "k": "bts", "q": "BTS Mikrokosmos official", "r": "Cuéntame qué pensaste la primera vez que me viste.", "song": "Mikrokosmos"}, {"t": "Distrito 13", "s": "Mensaje secreto", "n": "Clave: WH DPR. Cada letra avanzó tres lugares en el abecedario.", "k": "cancion", "q": "The Civil Wars Kingdom Come Hunger Games", "r": "Descífralo y respóndeme.", "v": ["💆", "Masaje de 20 minutos", "Con tu música y sin quejas de mi parte."]}, {"t": "El Capitolio", "s": "Brillo", "n": "Ni todo el Capitolio brilla como tú arreglada o en pijama.", "k": "bts", "q": "BTS Make It Right official", "r": "Mándame tu selfie más dramática.", "song": "Make It Right"}, {"t": "La entrevista", "s": "Preguntas", "n": "Luces, cámara: queremos saber la verdad.", "k": "video", "q": "preguntas para parejas reto", "r": "Respondamos cinco preguntas cada uno.", "v": ["🎤", "Karaoke en pareja", "Canto lo que elijas, aunque sea en coreano."]}, {"t": "El desfile", "s": "Tributos en llamas", "n": "Contigo me siento capaz de entrar en cualquier lado.", "k": "bts", "q": "BTS Best of Me official", "r": "Planeemos una cita bien arreglados.", "song": "Best of Me"}, {"t": "El banquete", "s": "Cena", "n": "Mi mesa favorita es la que comparto contigo.", "k": "video", "q": "receta cena romántica fácil", "r": "Elige el menú. Yo cocino.", "v": ["🍝", "Cena hecha por mí", "Tú eliges el menú."]}, {"t": "La arena", "s": "Búsqueda", "n": "Que empiecen los juegos: pregúntame por la primera pista.", "k": "bts", "q": "BTS Love Maze official", "r": "Gana la búsqueda y pide un premio.", "song": "Love Maze"}, {"t": "Supervivencia", "s": "Para días difíciles", "n": "Cuando un día pese, abre esto y recuerda que estoy contigo.", "k": "cancion", "q": "The Decemberists One Engine", "r": "Dime cómo prefieres que te acompañe en un mal día.", "v": ["🫂", "Un día de apapachos", "Para canjear cuando tengas un mal día."]}, {"t": "¿Real o no real?", "s": "Verdades", "n": "Pienso en ti más de lo que admito. ¿Real o no real? Real.", "k": "bts", "q": "BTS Dynamite official", "r": "Hazme tres preguntas de real o no real.", "song": "Dynamite"}, {"t": "Diente de león", "s": "Esperanza", "n": "Quiero estar en tus primaveras.", "k": "video", "q": "diente de león al viento cámara lenta", "r": "Pidamos un deseo cada uno.", "v": ["🎨", "Pintar juntos", "Cada uno retrata al otro."]}, {"t": "Los vencedores", "s": "Ganamos", "n": "Llegaste al final. Mi premio nunca fue la corona: eres tú. Feliz Navidad.", "k": "bts", "q": "BTS Answer Love Myself official", "r": "Pregúntame por tu premio final.", "song": "Answer Love Myself", "v": ["👑", "Deseo del vencedor", "Una cita completa planeada a tu gusto, dentro de lo posible."]}];
+const $=i=>document.getElementById(i);
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let opened=load('jda'),used=load('jdaV'),all=false;
+const free=n=>all||new Date()>=new Date(2026,11,n);
+const el=(t,c,h)=>{const e=document.createElement(t);e.className=c||'';e.innerHTML=h||'';return e};
+function draw(){
+ $('sub').textContent='Para '+NOMBRE+': que la suerte nos tenga siempre juntos';
+ $('prog').style.width=opened.length/24*100+'%';
+ const nx=DIAS.findIndex((d,i)=>!free(i+1))+1;
+ let t=opened.length+' de 24 paracaídas abiertos';
+ if(nx){const h=Math.max(1,Math.ceil((new Date(2026,11,nx)-new Date())/36e5));t+=' · el siguiente llega en '+h+' h'}
+ $('next').textContent=t;
+ $('map').innerHTML='';
+ [['LA COSECHA',1,2],['LOS DISTRITOS',3,15],['EL CAPITOLIO',16,19],['LA ARENA',20,23],['LOS VENCEDORES',24,24]].forEach(([name,a,b])=>{
+  const g=el('div','grid');$('map').append(el('h3','',name),g);
+  for(let n=a;n<=b;n++){const o=opened.includes(n);
+   const x=el('button','d'+(free(n)?'':' lock')+(o?' open':''),'<span><b>'+n+'</b>'+(free(n)?(o?DIAS[n-1].t:'Ábreme'):'🔒')+'</span>');
+   x.onclick=()=>{if(free(n))show(n);else{x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')}};
+   g.append(x)}
+ });
+ $('vales').innerHTML='';
+ DIAS.forEach((d,i)=>{const n=i+1;if(!d.v||!opened.includes(n))return;
+  const c=el('div','vale'+(used.includes(n)?' used':''),d.v[0]+' <b>'+d.v[1]+'</b><br>'+d.v[2]+'<br>');
+  const b=el('button','btn',used.includes(n)?'Canjeado ✓':'Canjear');
+  b.onclick=()=>redeem(n,b,c);c.append(b);$('vales').append(c)});
+ if(!$('vales').children.length)$('vales').textContent='Aquí aparecerán los vales que descubras.';
+}
+// Primer toque: muestra y copia el mensaje. No se envía solo.
+function redeem(n,b,c){
+ const msg='Quiero canjear mi vale: '+DIAS[n-1].v[1]+' 💛';
+ if(!used.includes(n)){used.push(n);save('jdaV',used)}
+ c.classList.add('used');
+ let p=c.querySelector('p');if(!p){p=el('p');c.append(p)}
+ p.textContent='Envíale este mensaje: "'+msg+'"';
+ const ok=()=>b.textContent='Mensaje copiado ✓';
+ b.textContent='Canjeado ✓';
+ try{navigator.clipboard.writeText(msg).then(ok,()=>{})}catch(e){}
+}
+function show(n){const d=DIAS[n-1];
+ $('mt').textContent='Día '+n+' · '+d.t;$('ms').textContent=d.s;$('mn').textContent=d.n;
+ $('msong').textContent=d.k==='bts'?'💜 ¡Sorpresa de BTS! '+d.song:'';
+ $('ml').className='btn'+(d.k==='bts'?' bts':'');
+ $('ml').textContent=d.k==='video'?'▶ Ver video':'♫ Escuchar canción';
+ $('ml').href=ENLACES[n]||'https://www.youtube.com/results?search_query='+encodeURIComponent(d.q);
+ $('murl').textContent=$('ml').href;$('mcopy').textContent='Copiar enlace';
+ $('mr').textContent='Tu reto: '+d.r;
+ $('mv').hidden=!d.v;
+ if(d.v)$('mv').textContent='🎟️ Ganaste un vale: '+d.v[1]+'. Lo encuentras en "Tus vales".';
+ $('modal').classList.add('on');$('modal').scrollTop=0;
+ if(!opened.includes(n)){opened.push(n);save('jda',opened);draw()}
+}
+$('close').onclick=()=>$('modal').classList.remove('on');
+$('mcopy').onclick=()=>{const no=()=>$('mcopy').textContent='Mantén pulsado el enlace para copiarlo';try{navigator.clipboard.writeText($('ml').href).then(()=>$('mcopy').textContent='Copiado ✓',no)}catch(e){no()}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('close').click()});
+draw();
+// brasas
+const cv=$('fx'),cx=cv.getContext('2d');
+const size=()=>{cv.width=innerWidth;cv.height=innerHeight};size();addEventListener('resize',size);
+const P=Array.from({length:55},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2+.6,v:Math.random()*.0015+.0005}));
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)(function loop(){cx.clearRect(0,0,cv.width,cv.height);
+ P.forEach(p=>{p.y-=p.v;if(p.y<0){p.y=1;p.x=Math.random()}cx.fillStyle='rgba(255,140,40,'+p.y*.8+')';cx.beginPath();cx.arc(p.x*cv.width+Math.sin(p.y*20)*8,p.y*cv.height,p.r,0,7);cx.fill()});
+ requestAnimationFrame(loop)})();
+
+// Música: usa cancion.mp3 si está junto a este archivo; si no, un fondo original generado aquí.
+let ac,gain,timer,playing=false,useFile=false;
+function synth(){
+ if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();gain=ac.createGain();gain.connect(ac.destination)}
+ ac.resume();gain.gain.value=.5;clearInterval(timer);
+ const note=(f,t,len,vol,type)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+len*.3);g.gain.linearRampToValueAtTime(0,t+len);o.connect(g);g.connect(gain);o.start(t);o.stop(t+len)};
+ const chords=[[146.8,220,293.7],[116.5,174.6,233.1],[174.6,261.6,349.2],[130.8,196,261.6]];let i=0;
+ const bar=()=>{const t=ac.currentTime+.05;chords[i++%4].forEach(f=>note(f,t,4.2,.07,'triangle'));for(let k=0;k<4;k++)note(60,t+k,.35,.25,'sine')};
+ bar();timer=setInterval(bar,4000);
+}
+async function play(){
+ playing=true;$('mute').textContent='🔊 Música';
+ try{$('song').volume=.5;await $('song').play();useFile=true}catch(e){useFile=false;if(playing)synth()}
+}
+function stop(){playing=false;$('mute').textContent='🔇 Música';$('song').pause();clearInterval(timer);if(ac)ac.suspend()}
+$('enter').onclick=()=>{$('gate').classList.add('bye');setTimeout(()=>$('gate').hidden=true,900);$('mute').hidden=false;play()};
+$('mute').onclick=()=>playing?stop():play();
+// Pausa la música de fondo mientras ella ve un video o escucha una canción
+$('ml').addEventListener('click',stop);
+</script></body></html>
